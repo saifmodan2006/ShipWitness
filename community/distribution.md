@@ -14,6 +14,7 @@
 | Smithery                          | Current directory reviewed. A self-serve local stdio submission route remains unverified.                                  | Check for a compatible directory submission route                                             |
 | GitHub Marketplace                | [Public root Action](https://github.com/marketplace/actions/shipwitness)                                                   | Verify the next Marketplace release                                                           |
 | Awesome MCP Servers               | [Submitted under Developer Tools](https://github.com/punkpeye/awesome-mcp-servers/pull/21665)                              | Maintainer review                                                                             |
+| Awesome AI Coding Tools           | [Submitted under Testing and QA](https://github.com/ai-for-developers/awesome-ai-coding-tools/pull/1519)                   | Maintainer review                                                                             |
 | Hacker News, DEV and Product Hunt | Launch material prepared for review                                                                                        | Owner review and platform submission                                                          |
 
 The desktop dashboard, GitHub documentation and npm CLI remain local-first. Remote execution is outside the distribution design.
@@ -22,7 +23,7 @@ The launch post on [X](https://x.com/modan_saif55342/status/2128750339608498271)
 
 Installing directly from the GitHub source was verified in a disposable project. [Skill source and installation instructions](../skills)
 
-On December 4, 2026, `npx skills@1.10.0 find ShipWitness` returned ShipWitness Verification and the direct skill page returned HTTP 200. The upstream issue is still open.
+On December 4, 2026, `npx skills@1.10.0 find ShipWitness` and all five API queries in the upstream issue returned ShipWitness Verification. The direct skill page returned HTTP 200. The upstream issue is still open.
 
 Glama accepts open-source MCP servers from a GitHub repository. Its automatic MCP Registry sync for hosted connectors applies to Streamable HTTP endpoints. ShipWitness uses local stdio. [Glama submission requirements](https://glama.ai/mcp/faq)
 

@@ -18,4 +18,6 @@ The explicit `--project-root` argument requires 0.1.1. With 0.1.0, pass `-C`, th
 
 Live compatibility can vary with client version, workspace trust and approval settings. Read-only protocol tests cover the ShipWitness server independently of the clients above. Review the repository's published benchmark for pilot methods and raw results.
 
-The 0.2.0 development build's generated configuration connected over stdio in OpenCode 1.19.6 on Windows. Claude Code 2.1.302 connected when given the generated file as an explicit MCP configuration. Its model API refused the connection, so that test verified startup and tool discovery only.
+On Windows, Codex CLI 0.162.1 completed a live `list_checks` call against the 0.2.0 development server. The development build's generated configuration connected over stdio in OpenCode 1.19.6. Claude Code 2.1.302 connected when given the generated file as an explicit MCP configuration. Its model API refused the connection, so that test verified startup and tool discovery only.
+
+Gemini CLI 0.72.0 also connected to the development server from a trusted disposable project. The test profile had no provider credentials. OpenCode's model request did not complete.
