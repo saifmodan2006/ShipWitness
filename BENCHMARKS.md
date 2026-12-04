@@ -89,3 +89,31 @@ One clean trial with the skill could not use the MCP server and was scored unsuc
 [Raw maintenance Codex results](benchmarks/codex-review-maintenance.json)
 
 Claude Code 2.1.302 separately connected to the published CLI over stdio. All four model trials timed out at the 65-second limit before yielding a scored answer or tool call. Timing includes client startup and provider wait, so those rows show uncompleted sessions. They do not support a skill comparison. [Raw maintenance Claude Code results](benchmarks/claude-review-maintenance.json)
+
+### Version 0.2.0 candidate Codex rerun
+
+On December 4, 2026, Codex CLI 0.162.1 with GPT-6.1-Sol reviewed the same clean and defective fixtures using the candidate's read-only MCP server. Each condition had four trials. The harness pinned the skill to the full Git revision in the raw data. Installation and fixture setup are outside the measured wall time.
+
+| Result across four trials                              | Without skill | With skill |
+| ------------------------------------------------------ | ------------: | ---------: |
+| Correct answers backed by MCP                          |         4 / 4 |      4 / 4 |
+| Correctly reported seeded defects                      |         4 / 4 |      4 / 4 |
+| False positives on clean controls                      |             0 |          0 |
+| Provider-reported input tokens, including cached input |       197,323 |    197,681 |
+| Provider-reported output tokens                        |           726 |        804 |
+| Total wall time                                        |     80,752 ms |  74,713 ms |
+
+Both conditions used the same evidence-read prompt and completed every trial. This sample measures a fixed review workflow on two fixtures. It gives limited evidence about performance on new tasks or other agents.
+
+[Raw 0.2.0 candidate Codex results](benchmarks/codex-review-results-0.2.0.json) · [Reproduction harness](scripts/benchmark-agents.mjs)
+
+## Incremental verification smoke
+
+On Windows, a disposable Git fixture had one changed file under `docs/`. ShipWitness ran the mandatory secret check and a synthetic npm test that waited 300 ms. The test's only declared input was the unchanged `test.cjs` file. I alternated the six measured invocations between the changed-file plan and the same plan with `--incremental`.
+
+| Mode                     | Wall times (ms)     | Median (ms) | Optional tests run |
+| ------------------------ | ------------------- | ----------: | -----------------: |
+| Changed-file plan        | 6,242, 5,345, 6,964 |       6,242 |              3 / 3 |
+| Changed-file incremental | 2,995, 2,491, 2,634 |       2,634 |              0 / 3 |
+
+The mandatory secret check passed in all six runs. This fixture shows that declared inputs can omit a script and its npm launch overhead. The timings are specific to the fixture and machine.
