@@ -60,6 +60,11 @@ jobs:
           node-version: 22
       - name: Verify the candidate tarball on Node.js 22
         run: node scripts/package-smoke.mjs
+      - name: Exercise Chromium checks on Node.js 22
+        run: node node_modules/vitest/vitest.mjs run tests/integrations.test.ts -t "detects browser errors"
+        env:
+          SHIPWITNESS_BROWSER_TESTS: "1"
+          SHIPWITNESS_CHROMIUM_CHANNEL: ${{ runner.os == 'Linux' && 'chrome' || '' }}
   reusable-action:
     strategy:
       fail-fast: false

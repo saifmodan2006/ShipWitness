@@ -40,7 +40,12 @@ try {
     await readFile("packages/cli/package.json", "utf8"),
   );
   await npm(
-    ["install", "--ignore-scripts", join(root, `shipwitness-${version}.tgz`)],
+    [
+      "install",
+      "--ignore-scripts",
+      "--engine-strict",
+      join(root, `shipwitness-${version}.tgz`),
+    ],
     consumer,
   );
   const cli = join(consumer, "node_modules", "shipwitness", "dist", "cli.js");
