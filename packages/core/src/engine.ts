@@ -15,7 +15,7 @@ import {
 } from "./project.js";
 
 export const registry = [...checks, ...browserChecks];
-export const version = "0.1.1";
+export const version = "0.2.0";
 type Selection = {
   only?: string[];
   base?: string;

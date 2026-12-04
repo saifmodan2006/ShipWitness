@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Added guided read-only MCP setup for Claude Code, VS Code and OpenCode.
 - Added opt-in incremental verification for optional scripts with declared inputs.

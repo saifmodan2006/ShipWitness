@@ -3,7 +3,7 @@
   "name": "io.github.saifmodan2006/shipwitness",
   "title": "ShipWitness",
   "description": "Inspect local software verification plans, results, and evidence.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "websiteUrl": "https://saifmodan2006.github.io/ShipWitness/",
   "repository": {
     "url": "https://github.com/saifmodan2006/ShipWitness",
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "shipwitness",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "transport": { "type": "stdio" },
       "packageArguments": [

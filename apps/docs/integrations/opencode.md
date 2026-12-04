@@ -9,17 +9,15 @@ npm install --prefix "C:/ShipWitness Tools" --save-exact shipwitness@0.1.1
 ```json
 {
   "mcp": {
-    "servers": {
-      "shipwitness": {
-        "type": "local",
-        "command": [
-          "node",
-          "C:/ShipWitness Tools/node_modules/shipwitness/dist/cli.js",
-          "mcp",
-          "--project-root",
-          "C:/Projects/My App"
-        ]
-      }
+    "shipwitness": {
+      "type": "local",
+      "command": [
+        "node",
+        "C:/ShipWitness Tools/node_modules/shipwitness/dist/cli.js",
+        "mcp",
+        "--project-root",
+        "C:/Projects/My App"
+      ]
     }
   }
 }
@@ -33,6 +31,6 @@ For the skill, run `npx skills add saifmodan2006/ShipWitness --agent opencode --
 
 OpenCode plugins and events can invoke commands. This guide does not install a completion hook.
 
-OpenCode 1.19.6 on Windows reported the server connected in `opencode mcp list` using the published ShipWitness 0.1.1 CLI. A live model tool call remains untested.
+OpenCode 1.19.6 on Windows reported the published 0.1.1 server connected in `opencode mcp list`. The development build's generated configuration also connected in the same client.
 
 [Official MCP configuration](https://opencode.ai/docs/mcp-servers/)
