@@ -4,11 +4,12 @@ Put `shipwitness.json` at the project root. Unknown settings produce an error.
 
 ## Incremental checks
 
-The development build can omit optional build, lint, typecheck and test scripts when their declared inputs did not change. List every file or directory the script depends on, relative to the project root.
+Incremental mode may omit optional build, lint, typecheck and test scripts at the Git repository root. In `checkInputs`, list the files and directories each script depends on. In `incrementalIgnore`, list individual non-root files that are safe to change without running those scripts. Paths are relative to the repository root.
 
 ```json
 {
   "mandatory": ["lint"],
+  "incrementalIgnore": ["docs/release-notes.md"],
   "checkInputs": {
     "test": ["src", "tests", "shared", "config/test.json"]
   }
@@ -22,7 +23,7 @@ shipwitness verify --plan --incremental --changed --base HEAD
 shipwitness verify --incremental --changed --base HEAD --approve
 ```
 
-Plans and saved runs list omitted checks under `omittedChecks`. Mandatory checks, requirement-linked checks and prerequisites already in the plan stay selected. Root files, package metadata, lockfiles, environment files and TypeScript or ShipWitness configuration changes conservatively keep scripts selected. Use the full plan for releases and for inputs Git cannot observe, such as ignored files, generated artifacts, sibling projects outside the selected root or external services.
+Plans and saved runs list omitted checks under `omittedChecks`. Mandatory checks, requirement-linked checks and prerequisites already in the plan stay selected. Changes outside the ignore list, deletions, alternate configurations, and common configuration and lockfile changes keep scripts selected. An incomplete `checkInputs` declaration alone cannot make an unclassified change eligible for omission. The completion gate rejects runs with omissions. Use a full plan for releases or for inputs Git cannot observe, such as ignored files, generated artifacts and external services.
 
 ```json
 {

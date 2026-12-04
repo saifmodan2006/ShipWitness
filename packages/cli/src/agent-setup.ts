@@ -28,12 +28,16 @@ export async function agentConfig(agent: Agent, workspace: string) {
   if (!(await lstat(workspace)).isDirectory())
     throw new Error("MCP project root must be a directory");
   const executable = await realpath(process.execPath);
-  const args = [
-    await realpath(process.argv[1]!),
-    "mcp",
-    "--project-root",
-    workspace,
-  ];
+  const cli = await realpath(process.argv[1]!);
+  const args = [cli, "mcp", "--project-root", workspace];
+  if (
+    [executable, cli, workspace].some((path) =>
+      /\$\{|\{(?:env|file):|[\r\n]/u.test(path),
+    )
+  )
+    throw new Error(
+      "Agent configuration paths contain unsupported substitution characters",
+    );
   switch (agent) {
     case "claude-code":
       return {

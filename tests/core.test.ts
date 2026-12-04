@@ -3,6 +3,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  rename,
   rm,
   symlink,
   writeFile,
@@ -210,10 +211,18 @@ describe("verification", () => {
       mandatory: ["lint"],
       requirements: { shipping: ["build"] },
       checkInputs: { test: ["src"], lint: ["src"], build: ["src"] },
+      incrementalIgnore: [
+        "docs/note.md",
+        "docs/moved.md",
+        "docs/tsconfig.test.json",
+      ],
     });
     const git = (...args: string[]) =>
       execFileSync("git", args, { cwd: root, stdio: "ignore" });
     git("init");
+    await mkdir(join(root, "docs"));
+    await writeFile(join(root, "docs", "note.md"), "before");
+    await writeFile(join(root, ".gitignore"), ".shipwitness/\n");
     git("add", ".");
     git(
       "-c",
@@ -226,7 +235,6 @@ describe("verification", () => {
       "-m",
       "Fixture",
     );
-    await mkdir(join(root, "docs"));
     await writeFile(join(root, "docs", "note.md"), "edited");
     const selection = {
       base: "HEAD",
@@ -243,6 +251,22 @@ describe("verification", () => {
     ]);
     expect(run.policy.passed).toBe(false);
     expect(run.requirements[0]?.passed).toBe(false);
+    await rename(join(root, "docs", "note.md"), join(root, "docs", "moved.md"));
+    expect(
+      (await planVerification(root, selection)).view.omittedChecks,
+    ).toEqual([]);
+    await rename(join(root, "docs", "moved.md"), join(root, "docs", "note.md"));
+    await mkdir(join(root, "shared"));
+    await writeFile(join(root, "shared", "dependency.js"), "export {}");
+    expect(
+      (await planVerification(root, selection)).view.omittedChecks,
+    ).toEqual([]);
+    await rm(join(root, "shared", "dependency.js"));
+    await writeFile(join(root, "docs", "tsconfig.test.json"), "{}");
+    expect(
+      (await planVerification(root, selection)).view.omittedChecks,
+    ).toEqual([]);
+    await rm(join(root, "docs", "tsconfig.test.json"));
     await mkdir(join(root, "src"));
     await writeFile(join(root, "src", "index.ts"), "export {}");
     expect(
@@ -253,7 +277,7 @@ describe("verification", () => {
     expect(
       (await planVerification(root, selection)).view.omittedChecks,
     ).toEqual([]);
-  }, 20_000);
+  }, 60_000);
 
   it("terminates descendant processes when an approved command is cancelled", async () => {
     const root = await project({}, { scripts: { test: "node parent.cjs" } });

@@ -323,6 +323,19 @@ program
       if (selected === "vscode")
         throw new Error("Merge the VS Code preview into .vscode/mcp.json");
       try {
+        if (selected === "opencode") {
+          for (const alternate of ["opencode.jsonc", ".opencode"]) {
+            try {
+              await lstat(resolve(workspace, alternate));
+              throw new Error(
+                "Agent configuration already exists. Use the preview to merge it",
+              );
+            } catch (error) {
+              if ((error as NodeJS.ErrnoException).code !== "ENOENT")
+                throw error;
+            }
+          }
+        }
         await writeFile(
           resolve(workspace, file),
           `${JSON.stringify(config, null, 2)}\n`,
@@ -438,6 +451,7 @@ try {
       "Choose a listed agent number",
       "Merge the VS Code preview into .vscode/mcp.json",
       "Agent configuration already exists. Use the preview to merge it",
+      "Agent configuration paths contain unsupported substitution characters",
     ]);
     process.stderr.write(
       `shipwitness: ${safeErrors.has(message) ? message : "Could not complete the request. Check the project path, configuration, and command options."}\n`,

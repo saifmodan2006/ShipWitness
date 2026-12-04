@@ -10,7 +10,7 @@ See the [versioned compatibility matrix](integrations/status) for the distinctio
 
 ## Set up a project from the CLI
 
-The development build of ShipWitness has a guided setup command. Run it from the project with a stable local or global installation of ShipWitness.
+Run the guided setup from the project with a stable local or global installation of ShipWitness.
 
 ```sh
 shipwitness setup-agent

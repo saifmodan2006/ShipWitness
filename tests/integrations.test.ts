@@ -61,6 +61,11 @@ describe("built CLI integrations", () => {
     expect(
       JSON.parse(invoke("--agent", "opencode").stdout).mcp.shipwitness.type,
     ).toBe("local");
+    await writeFile(join(root, "opencode.jsonc"), "{ // existing config\n}");
+    expect(invoke("--agent", "opencode", "--write").status).toBe(2);
+    await expect(readFile(join(root, "opencode.json"))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
   }, 60_000);
   it("reads an explicit project config without replacing the default configuration", async () => {
     const root = await fixture();

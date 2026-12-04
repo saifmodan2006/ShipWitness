@@ -109,6 +109,8 @@ Both conditions used the same evidence-read prompt and completed every trial. Th
 
 ## Incremental verification smoke
 
+This measurement predates the final release review. The release also requires the changed file to be explicitly listed in `incrementalIgnore`.
+
 On Windows, a disposable Git fixture had one changed file under `docs/`. ShipWitness ran the mandatory secret check and a synthetic npm test that waited 300 ms. The test's only declared input was the unchanged `test.cjs` file. I alternated the six measured invocations between the changed-file plan and the same plan with `--incremental`.
 
 | Mode                     | Wall times (ms)     | Median (ms) | Optional tests run |

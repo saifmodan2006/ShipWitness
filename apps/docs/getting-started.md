@@ -1,21 +1,21 @@
 # Install and verify
 
-Use Node.js 24 LTS. Run the first check from a project directory.
+Use Node.js 22.23.5 or later on the 22 line, or Node.js 24 or later. Run the first check from a project directory.
 
 ```sh
-npx --yes shipwitness@0.1.1 verify --only secrets
+npx --yes shipwitness@0.2.0 verify --only secrets
 ```
 
 Install the CLI globally if you plan to use it regularly.
 
 ```sh
-npm install --global shipwitness@0.1.1
+npm install --global shipwitness@0.2.0
 shipwitness verify --only secrets
 ```
 
 Use `shipwitness init --interactive` to choose mandatory checks. For an agent, follow the [integration guides](./integrations/status) to set up the read-only MCP connection for one workspace.
 
-The published v0.1.1 package declares Node.js 24 or newer. Its fresh npm install, CLI verification, saved-evidence integrity and MCP startup also passed on Node.js 22.23.5 on Linux, macOS and Windows. [View the smoke runs](https://github.com/saifmodan2006/ShipWitness/actions/runs/47285995657).
+The release workflow checks clean npm installs, evidence integrity and MCP startup on Node.js 22 and 24 across Linux, macOS and Windows. [View the npm smoke workflow](https://github.com/saifmodan2006/ShipWitness/actions/workflows/npm-smoke.yml).
 
 To build from source, use pnpm 11.25.0.
 

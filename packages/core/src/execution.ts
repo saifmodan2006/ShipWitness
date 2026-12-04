@@ -125,7 +125,11 @@ export async function command(
   }
 }
 
-export async function gitSnapshot(root: string, base?: string) {
+export async function gitSnapshot(
+  root: string,
+  base?: string,
+  checkRoot = false,
+) {
   if (
     base &&
     (!/^[A-Za-z0-9_][A-Za-z0-9_./~^@{}-]{0,199}$/u.test(base) ||
@@ -177,7 +181,7 @@ export async function gitSnapshot(root: string, base?: string) {
   ]);
   if (revision.exitCode !== 0 || !/^[a-f0-9]{40,64}$/u.test(revision.stdout))
     throw new Error("Git base does not resolve to a commit");
-  const [diff, untracked] = await Promise.all([
+  const [diff, untracked, prefix] = await Promise.all([
     git([
       "diff",
       "--no-ext-diff",
@@ -191,11 +195,13 @@ export async function gitSnapshot(root: string, base?: string) {
       ".",
     ]),
     git(["ls-files", "--others", "--exclude-standard", "-z", "--", "."]),
+    checkRoot ? git(["rev-parse", "--show-prefix"]) : undefined,
   ]);
   if (diff.exitCode !== 0 || untracked.exitCode !== 0)
     throw new Error("Git could not enumerate changed files");
   return {
     head,
+    atRepositoryRoot: prefix?.exitCode === 0 && prefix.stdout === "",
     changed: [
       ...new Set(
         `${diff.stdout}\0${untracked.stdout}`.split("\0").filter(Boolean),

@@ -14,18 +14,18 @@ ShipWitness runs software verification locally and records the evidence behind a
 
 ## Quick start
 
-Requires Node.js 24 LTS. Install ShipWitness from npm, then run the first check in a project directory. The [GitHub release](https://github.com/saifmodan2006/ShipWitness/releases/tag/v0.1.1) also provides the tarball and its checksum.
+Requires Node.js 22.23.5 or later on the 22 line, or Node.js 24 or later. Install ShipWitness from npm, then run the first check in a project directory. The [GitHub release](https://github.com/saifmodan2006/ShipWitness/releases/tag/v0.2.0) also provides the tarball and its checksum.
 
 Try the first check from a project directory without a global install.
 
 ```sh
-npx --yes shipwitness@0.1.1 verify --only secrets
+npx --yes shipwitness@0.2.0 verify --only secrets
 ```
 
 For repeated use, install the CLI globally.
 
 ```sh
-npm install --global shipwitness@0.1.1
+npm install --global shipwitness@0.2.0
 shipwitness verify --only secrets
 ```
 
@@ -61,7 +61,7 @@ node packages/cli/dist/cli.js -C examples/broken verify --approve --only build,t
 
 The CLI, dashboard, MCP server, and GitHub Action share the same engine and run format.
 
-The read-only MCP launcher is available through the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.saifmodan2006%2Fshipwitness/versions/0.1.1). Set `SHIPWITNESS_PROJECT_ROOT` to the absolute path of the workspace you want it to inspect.
+The read-only MCP launcher is available through the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.saifmodan2006%2Fshipwitness/versions/0.2.0). Set `SHIPWITNESS_PROJECT_ROOT` to the absolute path of the workspace you want it to inspect. Run `shipwitness setup-agent` to preview a workspace configuration.
 
 Find the CI Action on [GitHub Marketplace](https://github.com/marketplace/actions/shipwitness) and the MCP server on [Glama](https://glama.ai/mcp/servers/saifmodan2006/ShipWitness).
 

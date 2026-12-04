@@ -27,6 +27,13 @@ export async function gate(root: string, mandatory: string[] = []) {
     };
   }
   const policy = evaluatePolicy(latest.results, view.mandatory);
+  if (latest.omittedChecks?.length)
+    return {
+      passed: false,
+      reason:
+        "Run verification without --incremental before passing the completion gate.",
+      runId: latest.id,
+    };
   if (!policy.passed)
     return {
       passed: false,

@@ -40,11 +40,17 @@ runs:
       with:
         version: 11.25.0
         run_install: false
-    - name: Install ShipWitness 0.1.1
+    - name: Install pinned ShipWitness
       shell: bash
+      env:
+        SHIPWITNESS_ACTION_REF: ${{ github.action_ref }}
       run: |
+        version=0.1.1
+        if [ "$SHIPWITNESS_ACTION_REF" = v0.2.0 ]; then
+          version=0.2.0
+        fi
         npm install --prefix "$RUNNER_TEMP/shipwitness-cli" --registry https://registry.npmjs.org/ \
-          --no-audit --no-fund --ignore-scripts --save-exact shipwitness@0.1.1
+          --no-audit --no-fund --ignore-scripts --save-exact "shipwitness@$version"
     - name: Verify workspace
       id: verify
       shell: bash

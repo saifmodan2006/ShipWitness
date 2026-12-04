@@ -5,6 +5,12 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 
 export const identifier = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
+const inputPath = z
+  .string()
+  .regex(/^[\w.-]+(?:\/[\w.-]+)*$/u)
+  .refine((path) =>
+    path.split("/").every((part) => part !== "." && part !== ".."),
+  );
 const variable = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/);
 const endpoint = z
   .object({
@@ -39,24 +45,13 @@ export const configuration = z
       .strict()
       .optional(),
     migrations: z.array(z.string().min(1)).default([]),
+    incrementalIgnore: z.array(inputPath).max(200).optional(),
     checkInputs: z
       .object({
-        build: z
-          .array(z.string().regex(/^[\w.-]+(?:\/[\w.-]+)*$/u))
-          .min(1)
-          .optional(),
-        lint: z
-          .array(z.string().regex(/^[\w.-]+(?:\/[\w.-]+)*$/u))
-          .min(1)
-          .optional(),
-        typecheck: z
-          .array(z.string().regex(/^[\w.-]+(?:\/[\w.-]+)*$/u))
-          .min(1)
-          .optional(),
-        test: z
-          .array(z.string().regex(/^[\w.-]+(?:\/[\w.-]+)*$/u))
-          .min(1)
-          .optional(),
+        build: z.array(inputPath).min(1).optional(),
+        lint: z.array(inputPath).min(1).optional(),
+        typecheck: z.array(inputPath).min(1).optional(),
+        test: z.array(inputPath).min(1).optional(),
       })
       .strict()
       .optional(),

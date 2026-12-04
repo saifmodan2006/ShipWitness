@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { lstat, mkdir, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { parseEnv } from "node:util";
 import { z } from "zod";
@@ -66,7 +66,11 @@ export async function planVerification(
     project.root,
     selection.configurationFile,
   );
-  const snapshot = await gitSnapshot(project.root, selection.base);
+  const snapshot = await gitSnapshot(
+    project.root,
+    selection.base,
+    selection.incremental,
+  );
   if (selection.incremental && !snapshot.changed)
     throw new Error("Incremental verification requires --changed and --base");
   const workspaceHash =
@@ -100,7 +104,17 @@ export async function planVerification(
   }
   for (const id of selection.only ?? [...available.keys()]) add(id);
   const omittedChecks: string[] = [];
-  if (selection.incremental && snapshot.changed) {
+  if (
+    selection.incremental &&
+    snapshot.atRepositoryRoot &&
+    snapshot.changed?.length &&
+    !selection.configurationFile &&
+    (await canOmitScripts(
+      project.root,
+      snapshot.changed,
+      options.incrementalIgnore ?? [],
+    ))
+  ) {
     const alwaysRun = new Set([
       ...mandatory,
       ...Object.values(options.requirements).flat(),
@@ -110,20 +124,13 @@ export async function planVerification(
     for (const id of ordered.keys()) {
       const paths = inputs.get(id);
       if (!paths || alwaysRun.has(id)) continue;
-      const affected = snapshot.changed.some((name) => {
-        const normalized = name.toLowerCase();
-        return (
-          !/^[\w.-]+(?:\/[\w.-]+)*$/u.test(name) ||
-          !name.includes("/") ||
-          /(?:^|\/)(?:package\.json|[^/]*lock[^/]*|\.env[^/]*|tsconfig[^/]*|shipwitness\.json)$/iu.test(
-            name,
-          ) ||
-          paths.some((path) => {
-            const input = path.toLowerCase();
-            return normalized === input || normalized.startsWith(`${input}/`);
-          })
-        );
-      });
+      const affected = snapshot.changed.some((name) =>
+        paths.some((path) => {
+          const input = path.toLowerCase();
+          const changed = name.toLowerCase();
+          return changed === input || changed.startsWith(`${input}/`);
+        }),
+      );
       if (!affected) {
         ordered.delete(id);
         omittedChecks.push(id);
@@ -165,6 +172,31 @@ export async function planVerification(
       ),
     },
   };
+}
+
+async function canOmitScripts(
+  root: string,
+  changed: string[],
+  ignore: string[],
+) {
+  const allowed = new Set(ignore);
+  for (const name of changed) {
+    if (
+      !allowed.has(name) ||
+      !name.includes("/") ||
+      /(?:^|\/)(?:package\.json|[^/]*lock[^/]*|\.env[^/]*|tsconfig[^/]*|shipwitness\.json)$/iu.test(
+        name,
+      )
+    )
+      return false;
+    try {
+      if (!(await lstat(await workspacePath(root, name))).isFile())
+        return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 async function fingerprint(
