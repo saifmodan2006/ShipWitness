@@ -22,6 +22,7 @@ type Selection = {
   mandatory?: string[];
   configurationFile?: string;
   isolation?: "docker" | "docker-install";
+  incremental?: boolean;
 };
 export type Result = Outcome & {
   id: string;
@@ -41,6 +42,7 @@ export type Run = {
   manager: string;
   frameworks: string[];
   changedFiles?: number;
+  omittedChecks?: string[];
   results: Result[];
   requirements: { id: string; checks: string[]; passed: boolean }[];
   policy: { passed: boolean; unmet: string[] };
@@ -65,6 +67,8 @@ export async function planVerification(
     selection.configurationFile,
   );
   const snapshot = await gitSnapshot(project.root, selection.base);
+  if (selection.incremental && !snapshot.changed)
+    throw new Error("Incremental verification requires --changed and --base");
   const workspaceHash =
     snapshot.head && snapshot.changed && selection.base === "HEAD"
       ? await fingerprint(project.root, snapshot.head, hash, snapshot.changed)
@@ -95,6 +99,37 @@ export async function planVerification(
     ordered.set(id, check);
   }
   for (const id of selection.only ?? [...available.keys()]) add(id);
+  const omittedChecks: string[] = [];
+  if (selection.incremental && snapshot.changed) {
+    const alwaysRun = new Set([
+      ...mandatory,
+      ...Object.values(options.requirements).flat(),
+      ...[...ordered.values()].flatMap((check) => check.after ?? []),
+    ]);
+    const inputs = new Map(Object.entries(options.checkInputs ?? {}));
+    for (const id of ordered.keys()) {
+      const paths = inputs.get(id);
+      if (!paths || alwaysRun.has(id)) continue;
+      const affected = snapshot.changed.some((name) => {
+        const normalized = name.toLowerCase();
+        return (
+          !/^[\w.-]+(?:\/[\w.-]+)*$/u.test(name) ||
+          !name.includes("/") ||
+          /(?:^|\/)(?:package\.json|[^/]*lock[^/]*|\.env[^/]*|tsconfig[^/]*|shipwitness\.json)$/iu.test(
+            name,
+          ) ||
+          paths.some((path) => {
+            const input = path.toLowerCase();
+            return normalized === input || normalized.startsWith(`${input}/`);
+          })
+        );
+      });
+      if (!affected) {
+        ordered.delete(id);
+        omittedChecks.push(id);
+      }
+    }
+  }
   const steps = [...ordered.values()].map(({ id, effect, after }) => ({
     id,
     effect: effect ?? "read",
@@ -107,6 +142,7 @@ export async function planVerification(
     frameworks: project.frameworks,
     commit: snapshot.head,
     changedFiles: snapshot.changed?.length,
+    omittedChecks: selection.incremental ? omittedChecks : undefined,
     isolation: selection.isolation ?? "host",
     mandatory,
     steps,
@@ -323,6 +359,7 @@ export async function verify(
     manager: plan.view.manager,
     frameworks: plan.view.frameworks,
     changedFiles: plan.view.changedFiles,
+    omittedChecks: plan.view.omittedChecks,
     results,
     requirements: Object.entries(plan.options.requirements).map(
       ([id, checks]) => ({

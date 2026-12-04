@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added guided read-only MCP setup for Claude Code, VS Code and OpenCode.
+- Added opt-in incremental verification for optional scripts with declared inputs.
+- Added PR-aware GitHub Action summaries and reusable policy and checkout outputs.
+- Added Node.js 22 smoke coverage and enabled Node.js 22.23.5 or later on the 22 release line for the next CLI build.
+
 ## 0.1.1
 
 - Added a read-only MCP Registry launcher with an explicitly configured workspace.

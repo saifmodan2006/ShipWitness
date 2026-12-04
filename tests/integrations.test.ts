@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createServer, get as httpGet } from "node:http";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -33,6 +33,35 @@ function start(args: string[]) {
 }
 
 describe("built CLI integrations", () => {
+  it("previews a read-only agent config and creates it once on request", async () => {
+    const root = await fixture();
+    const invoke = (...args: string[]) =>
+      spawnSync(process.execPath, [cli, "-C", root, "setup-agent", ...args], {
+        encoding: "utf8",
+      });
+    expect(invoke().stderr).toContain("requires a terminal");
+    const preview = invoke("--agent", "claude-code");
+    const config = JSON.parse(preview.stdout);
+    expect(preview.status).toBe(0);
+    expect(config.mcpServers.shipwitness.args).toEqual([
+      expect.stringMatching(/cli\.js$/u),
+      "mcp",
+      "--project-root",
+      expect.any(String),
+    ]);
+    const file = join(root, ".mcp.json");
+    await expect(readFile(file)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(invoke("--agent", "claude-code", "--write").status).toBe(0);
+    expect(JSON.parse(await readFile(file, "utf8"))).toEqual(config);
+    expect(invoke("--agent", "claude-code", "--write").status).toBe(2);
+    expect(JSON.parse(await readFile(file, "utf8"))).toEqual(config);
+    expect(
+      JSON.parse(invoke("--agent", "vscode").stdout).servers.shipwitness,
+    ).toEqual(config.mcpServers.shipwitness);
+    expect(
+      JSON.parse(invoke("--agent", "opencode").stdout).mcp.shipwitness.type,
+    ).toBe("local");
+  }, 60_000);
   it("reads an explicit project config without replacing the default configuration", async () => {
     const root = await fixture();
     await writeFile(join(root, "review.json"), '{"mandatory":["secrets"]}');

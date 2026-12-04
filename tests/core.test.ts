@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createServer } from "node:http";
@@ -197,6 +204,56 @@ describe("verification", () => {
       "without configured filters",
     );
   }, 15_000);
+
+  it("omits only unaffected optional scripts and keeps release evidence explicit", async () => {
+    const root = await project({
+      mandatory: ["lint"],
+      requirements: { shipping: ["build"] },
+      checkInputs: { test: ["src"], lint: ["src"], build: ["src"] },
+    });
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: root, stdio: "ignore" });
+    git("init");
+    git("add", ".");
+    git(
+      "-c",
+      "user.name=Fixture",
+      "-c",
+      "user.email=fixture@example.invalid",
+      "-c",
+      "commit.gpgSign=false",
+      "commit",
+      "-m",
+      "Fixture",
+    );
+    await mkdir(join(root, "docs"));
+    await writeFile(join(root, "docs", "note.md"), "edited");
+    const selection = {
+      base: "HEAD",
+      incremental: true,
+      only: ["lint", "build", "test", "secrets"],
+    };
+    const run = await verify(root, selection);
+    expect(run.omittedChecks).toEqual(["test"]);
+    expect((await readRun(root, run.id)).omittedChecks).toEqual(["test"]);
+    expect(run.results.map(({ id }) => id)).toEqual([
+      "lint",
+      "build",
+      "secrets",
+    ]);
+    expect(run.policy.passed).toBe(false);
+    expect(run.requirements[0]?.passed).toBe(false);
+    await mkdir(join(root, "src"));
+    await writeFile(join(root, "src", "index.ts"), "export {}");
+    expect(
+      (await planVerification(root, selection)).view.omittedChecks,
+    ).toEqual([]);
+    await rm(join(root, "src", "index.ts"));
+    await writeFile(join(root, "package.json"), '{"name":"updated"}');
+    expect(
+      (await planVerification(root, selection)).view.omittedChecks,
+    ).toEqual([]);
+  }, 20_000);
 
   it("terminates descendant processes when an approved command is cancelled", async () => {
     const root = await project({}, { scripts: { test: "node parent.cjs" } });

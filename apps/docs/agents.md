@@ -8,6 +8,18 @@
 
 See the [versioned compatibility matrix](integrations/status) for the distinction between configuration examples, protocol tests and live agent runs.
 
+## Set up a project from the CLI
+
+The development build of ShipWitness has a guided setup command. Run it from the project with a stable local or global installation of ShipWitness.
+
+```sh
+shipwitness setup-agent
+```
+
+Select Claude Code, VS Code or OpenCode. The command prints a read-only configuration and names its destination. For a new Claude Code or OpenCode config, run `shipwitness setup-agent --write` and choose the client. Existing files require a manual merge from the preview. Use `--agent claude-code`, `--agent vscode` or `--agent opencode` to select a client without prompts.
+
+The configuration includes absolute paths to the workspace, Node executable and installed CLI. Keep it local to your machine and regenerate it after moving the project or the installation. Approve the project server in the agent's trust prompt if needed.
+
 Add the local Node executable as a stdio server. The default mode provides detection, listing, plans, run summaries, evidence metadata, historical comparison and policy evaluation.
 
 ```toml

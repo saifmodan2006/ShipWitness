@@ -15,7 +15,7 @@ shipwitness verify --only secrets
 
 Use `shipwitness init --interactive` to choose mandatory checks. For an agent, follow the [integration guides](./integrations/status) to set up the read-only MCP connection for one workspace.
 
-The published v0.1.1 package declares Node.js 24 or newer. An exploratory Windows smoke test on Node.js 22.23.5 passed CLI verification, saved-evidence integrity, and MCP startup. The 72 dependency instances in that install had no declared engine conflict with 22.23.5. Node.js 22 remains outside the supported range until the full platform matrix is validated.
+The published v0.1.1 package declares Node.js 24 or newer. Its fresh npm install, CLI verification, saved-evidence integrity and MCP startup also passed on Node.js 22.23.5 on Linux, macOS and Windows. [View the smoke runs](https://github.com/saifmodan2006/ShipWitness/actions/runs/47285995657).
 
 To build from source, use pnpm 11.25.0.
 

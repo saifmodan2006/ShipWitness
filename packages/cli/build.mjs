@@ -9,7 +9,7 @@ await build({
   outfile: "dist/cli.js",
   bundle: true,
   platform: "node",
-  target: "node24",
+  target: "node22",
   format: "esm",
   define: { SHIPWITNESS_VERSION: JSON.stringify(manifest.version) },
   external: Object.keys(manifest.dependencies),

@@ -25,3 +25,5 @@ The action publishes check metadata, failure annotations and a summary artifact.
 The root Action on `main` installs the pinned `shipwitness@0.1.1` package from npm with install scripts disabled. Give each invocation a different `artifact-name` when verifying several projects in the same job.
 
 On a pull request, open the ShipWitness check under **Checks** to see the release policy and per-check statuses in the job summary. The downloaded artifact contains a SHA-256 checksum alongside the JSON. Use `sha256sum -c shipwitness-report.sha256` from its extracted directory.
+
+The updated root Action shows the PR head alongside the verified checkout, which can be GitHub's merge commit. It lists unmet mandatory checks and exposes `policy` and `verified-commit` as step outputs when the verifier runs. Use a PR workflow with `contents: read` for this summary.

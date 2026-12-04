@@ -39,6 +39,27 @@ export const configuration = z
       .strict()
       .optional(),
     migrations: z.array(z.string().min(1)).default([]),
+    checkInputs: z
+      .object({
+        build: z
+          .array(z.string().regex(/^[\w.-]+(?:\/[\w.-]+)*$/u))
+          .min(1)
+          .optional(),
+        lint: z
+          .array(z.string().regex(/^[\w.-]+(?:\/[\w.-]+)*$/u))
+          .min(1)
+          .optional(),
+        typecheck: z
+          .array(z.string().regex(/^[\w.-]+(?:\/[\w.-]+)*$/u))
+          .min(1)
+          .optional(),
+        test: z
+          .array(z.string().regex(/^[\w.-]+(?:\/[\w.-]+)*$/u))
+          .min(1)
+          .optional(),
+      })
+      .strict()
+      .optional(),
     requirements: z
       .record(
         z.string().regex(/^[A-Za-z0-9_.-]{1,100}$/),

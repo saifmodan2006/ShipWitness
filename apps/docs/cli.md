@@ -20,6 +20,8 @@ Global `-C <directory>` fixes the project root. Run `shipwitness --help` or `shi
 - `verify --docker` runs approved npm scripts in disposable Linux containers.
 - `verify --config <path>` reads an alternate configuration relative to the project. A missing explicit file is an error.
 - `init --interactive` lets you choose mandatory checks from a terminal.
+- In the development build, `setup-agent` [guides project MCP configuration](./agents#set-up-a-project-from-the-cli).
+- In the development build, `verify --incremental --changed --base HEAD` [uses declared script inputs](./configuration#incremental-checks).
 - `gate` checks that mandatory checks passed against the current Git working tree.
 - `report --share` exports check metadata without raw logs, screenshots, or requirement names.
 - `report --verify-integrity` checks the stored SHA-256 hashes for a run and its evidence.

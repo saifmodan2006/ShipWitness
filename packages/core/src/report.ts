@@ -29,6 +29,7 @@ const runSchema = z.object({
   manager: z.string(),
   frameworks: z.array(z.string()),
   changedFiles: z.number().optional(),
+  omittedChecks: z.array(z.string()).optional(),
   results: z.array(resultSchema),
   requirements: z.array(
     z.object({

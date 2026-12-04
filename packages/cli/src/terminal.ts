@@ -22,6 +22,15 @@ export function printRun(run: Run) {
         Box,
         { flexDirection: "column" },
         element(Text, { bold: true }, heading),
+        ...(run.omittedChecks?.length
+          ? [
+              element(
+                Text,
+                {},
+                `Unchanged inputs, optional checks omitted: ${run.omittedChecks.join(", ")}`,
+              ),
+            ]
+          : []),
         ...rows,
       ),
       { columns: process.stdout.columns },

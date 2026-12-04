@@ -55,6 +55,11 @@ jobs:
         if: runner.os == 'Linux'
       - run: node scripts/docker-smoke.mjs
         if: runner.os == 'Linux'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Verify the candidate tarball on Node.js 22
+        run: node scripts/package-smoke.mjs
   reusable-action:
     strategy:
       fail-fast: false
@@ -67,6 +72,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./
+        id: working
         with:
           project: examples/working
           checks: build,test,secrets
@@ -82,6 +88,6 @@ jobs:
           mandatory: environment,migrations
           artifact-name: shipwitness-broken-${{ matrix.os }}-${{ github.run_attempt }}
       - name: Verify the Action rejected the broken fixture
-        if: steps.broken.outcome != 'failure'
+        if: steps.working.outputs.policy != 'passed' || steps.broken.outcome != 'failure' || steps.broken.outputs.policy != 'failed'
         shell: bash
         run: exit 1

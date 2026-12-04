@@ -1,5 +1,10 @@
 #!/usr/bin/env node
-import { Command, CommanderError, InvalidArgumentError } from "commander";
+import {
+  Command,
+  CommanderError,
+  InvalidArgumentError,
+  Option,
+} from "commander";
 import { lstat, realpath, writeFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 declare const SHIPWITNESS_VERSION: string;
@@ -131,6 +136,10 @@ program
   )
   .option("--mandatory <checks>", "Require additional check IDs to pass", items)
   .option("--changed", "Scope compatible checks to Git changes")
+  .option(
+    "--incremental",
+    "Omit optional scripts whose declared inputs did not change",
+  )
   .option("--base <ref>", "Compare changes to this Git reference")
   .option("--docker", "Run npm scripts in disposable Linux containers")
   .option(
@@ -149,6 +158,7 @@ program
     const selection = {
       only: options.only,
       base: options.base,
+      incremental: options.incremental,
       mandatory: options.mandatory,
       configurationFile: options.config,
       isolation: options.docker
@@ -293,6 +303,51 @@ program
   });
 
 program
+  .command("setup-agent")
+  .description("Preview a read-only MCP configuration for your agent")
+  .addOption(
+    new Option("--agent <name>", "Agent to configure").choices([
+      "claude-code",
+      "vscode",
+      "opencode",
+    ]),
+  )
+  .option("--write", "Create a new Claude Code or OpenCode project config")
+  .action(async ({ agent, write }) => {
+    const { agentConfig, chooseAgent } = await import("./agent-setup.js");
+    const selected = agent ?? (await chooseAgent());
+    if (!selected) return;
+    const workspace = await root();
+    const { file, config } = await agentConfig(selected, workspace);
+    if (write) {
+      if (selected === "vscode")
+        throw new Error("Merge the VS Code preview into .vscode/mcp.json");
+      try {
+        await writeFile(
+          resolve(workspace, file),
+          `${JSON.stringify(config, null, 2)}\n`,
+          {
+            flag: "wx",
+            mode: 0o600,
+          },
+        );
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "EEXIST")
+          throw new Error(
+            "Agent configuration already exists. Use the preview to merge it",
+          );
+        throw error;
+      }
+      process.stdout.write(`Created ${file} in the current project.\n`);
+      return;
+    }
+    process.stderr.write(
+      `Merge this configuration into ${file} for the current project.\n`,
+    );
+    json(config);
+  });
+
+program
   .command("mcp")
   .description("Serve verification tools over local stdio")
   .option(
@@ -360,6 +415,7 @@ try {
     const safeErrors = new Set([
       "No recorded verification runs",
       "Use --changed and --base together",
+      "Incremental verification requires --changed and --base",
       "Comparison requires JSON format",
       "Report format must be json or html",
       "Invalid Git base reference",
@@ -378,6 +434,10 @@ try {
       "MCP project root must be a directory",
       "The requested configuration file does not exist",
       "Interactive initialization requires a terminal",
+      "Agent selection requires a terminal or --agent",
+      "Choose a listed agent number",
+      "Merge the VS Code preview into .vscode/mcp.json",
+      "Agent configuration already exists. Use the preview to merge it",
     ]);
     process.stderr.write(
       `shipwitness: ${safeErrors.has(message) ? message : "Could not complete the request. Check the project path, configuration, and command options."}\n`,

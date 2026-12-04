@@ -1,6 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFile, mkdtemp, realpath, writeFile } from "node:fs/promises";
+import {
+  appendFile,
+  mkdtemp,
+  readFile,
+  realpath,
+  writeFile,
+} from "node:fs/promises";
 import { isAbsolute, join, relative, sep } from "node:path";
 
 const projectInput = process.env.SHIPWITNESS_PROJECT ?? ".";
@@ -42,6 +48,25 @@ const result = spawnSync(process.execPath, args, {
   maxBuffer: 4_000_000,
 });
 process.exitCode = result.status ?? 2;
+
+async function pullRequestContext() {
+  const path = process.env.GITHUB_EVENT_PATH;
+  if (process.env.GITHUB_EVENT_NAME !== "pull_request" || !path)
+    return undefined;
+  const event = await readFile(path, "utf8")
+    .then(JSON.parse)
+    .catch(() => null);
+  if (!event) return undefined;
+  const number = event.number;
+  const head = event.pull_request?.head?.sha;
+  if (
+    Number.isSafeInteger(number) &&
+    number > 0 &&
+    /^[a-f0-9]{40}$/u.test(head)
+  )
+    return { number, head };
+}
+
 try {
   const report = JSON.parse(result.stdout);
   const checks = report.results.map(({ id, status, durationMs, exitCode }) => ({
@@ -69,10 +94,22 @@ try {
     join(summaryDir, "shipwitness-report.sha256"),
     `${sha256}  ${filename}\n`,
   );
+  const pr = await pullRequestContext();
+  const testedCommit = /^[a-f0-9]{40,64}$/u.test(report.commit)
+    ? report.commit
+    : "";
+  const policy = report.policy.passed ? "passed" : "failed";
   const lines = [
-    "## ShipWitness",
+    pr ? `## ShipWitness verification for PR #${pr.number}` : "## ShipWitness",
     "",
-    `Run \`${report.id}\` · Release policy **${report.policy.passed ? "passed" : "failed"}**`,
+    `Run \`${report.id}\` · Release policy **${policy}**`,
+    ...(pr ? [`PR head \`${pr.head}\``] : []),
+    ...(testedCommit ? [`Verified checkout \`${testedCommit}\``] : []),
+    ...(report.policy.unmet.length
+      ? [
+          `Unmet mandatory checks: ${report.policy.unmet.map((id) => `\`${id}\``).join(", ")}.`,
+        ]
+      : []),
     "",
     "| Check | Status | Elapsed (ms) |",
     "| --- | --- | ---: |",
@@ -92,10 +129,14 @@ try {
       `::error::ShipWitness ${id}: mandatory check was omitted\n`,
     );
   await appendFile(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
-  await appendFile(process.env.GITHUB_OUTPUT, `summary-dir=${summaryDir}\n`);
+  await appendFile(
+    process.env.GITHUB_OUTPUT,
+    `summary-dir=${summaryDir}\npolicy=${policy}\nverified-commit=${testedCommit}\n`,
+  );
 } catch {
   process.stdout.write(
     "::error::ShipWitness could not produce a verification report\n",
   );
+  await appendFile(process.env.GITHUB_OUTPUT, "policy=unavailable\n");
   process.exitCode = 2;
 }
