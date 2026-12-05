@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import type { StoredRun } from "@shipwitness/core";
 import { Button } from "./button";
+import { filteredEmptyState } from "./filtered-empty-state";
 import "@fontsource-variable/geist/wght.css";
 import "./style.css";
 
@@ -60,6 +61,11 @@ type Plan = {
   mandatory: string[];
   configHash: string;
 };
+type FilteredEmptyStateProps = {
+  filter: string;
+  runId: string;
+  startedAt: string;
+};
 const pageFromHash = () => {
   const page = location.hash.split("/")[0]?.slice(1);
   return navigation.find(({ id }) => id === page)?.id ?? "overview";
@@ -74,14 +80,32 @@ const date = (value: string) =>
 const unsuccessful = ({ status }: Result) =>
   ["failed", "error", "timeout"].includes(status);
 
+function FilteredEmptyState(props: FilteredEmptyStateProps) {
+  const empty = filteredEmptyState(props);
+  return (
+    <section className="filtered-empty" role="status" aria-live="polite">
+      <h3>{empty.title}</h3>
+      <p>{empty.message}</p>
+      <dl>
+        <dt>Selected run</dt>
+        <dd>
+          <code>{empty.selectedRun}</code>
+        </dd>
+        <dt>Filter</dt>
+        <dd>{empty.filter}</dd>
+      </dl>
+    </section>
+  );
+}
+
 async function get<T>(path: string): Promise<T> {
   const response = await fetch(path, { cache: "no-store" });
   if (!response.ok) throw new Error("Request failed");
   return response.json();
 }
 
-function Checks({ results, empty }: { results: Result[]; empty: string }) {
-  if (!results.length) return <p className="empty">{empty}</p>;
+function Checks({ results, empty }: { results: Result[]; empty: ReactNode }) {
+  if (!results.length) return empty;
   return (
     <div className="checks">
       <div className="check-labels" aria-hidden="true">
@@ -443,7 +467,20 @@ function Dashboard() {
               </Button>
             )}
           </div>
-          <Checks results={selection} empty="No matching checks in this run." />
+          <Checks
+            results={selection}
+            empty={
+              page === "failed" || page === "security" ? (
+                <FilteredEmptyState
+                  filter={header ?? page}
+                  runId={active.id}
+                  startedAt={date(active.startedAt)}
+                />
+              ) : (
+                <p className="empty">No matching checks in this run.</p>
+              )
+            }
+          />
         </section>
       </>
     );
