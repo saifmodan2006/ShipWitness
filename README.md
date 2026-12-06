@@ -87,7 +87,21 @@ Use `--docker` to execute npm checks in disposable Linux containers with the net
 
 Read the [documentation site](https://saifmodan2006.github.io/ShipWitness/) for the CLI, Docker mode, configuration, agent hooks, GitHub Actions, and plugin integration. See [release instructions](RELEASE.md) and [contributor setup](CONTRIBUTING.md).
 
-See the [generated-code failure and fix demo](examples/ai-generated/README.md) and [measured benchmarks and test coverage](BENCHMARKS.md). MIT licensed.
+See the [measured benchmarks and test coverage](BENCHMARKS.md). MIT licensed.
+
+## Verification demos
+
+- [Pricing bug terminal walkthrough](docs/assets/pricing-terminal-walkthrough.mp4?raw=true) shows the failed assertion, the one-line fix, and both saved reports. Follow the [pricing demo instructions](examples/ai-generated/README.md) to reproduce the runs.
+- [Required check walkthrough](docs/assets/required-check-demo.mp4?raw=true) shows a successful build with a skipped mandatory test. ShipWitness blocks the release until the test script is configured and the same verification command passes.
+
+From the repository root, build the CLI and run the required check demo.
+
+```sh
+pnpm --filter shipwitness... run build
+node scripts/demo-required-check.mjs
+```
+
+The script prints a temporary project path. Open `before.html` and `after.html` there to see both checks and the release decision. The run records and their checksums are saved under `.shipwitness/` in that project.
 
 If you try ShipWitness on your own project, share your setup and observations in the [independent testing discussion](https://github.com/saifmodan2006/ShipWitness/discussions/5).
 
