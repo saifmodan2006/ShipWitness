@@ -91,8 +91,8 @@ See the [measured benchmarks and test coverage](BENCHMARKS.md). MIT licensed.
 
 ## Verification demos
 
-- [Pricing bug terminal walkthrough](docs/assets/pricing-terminal-walkthrough.mp4?raw=true) shows the failed assertion, the one-line fix, and both saved reports. Follow the [pricing demo instructions](examples/ai-generated/README.md) to reproduce the runs.
-- [Required check walkthrough](docs/assets/required-check-demo.mp4?raw=true) shows a successful build with a skipped mandatory test. ShipWitness blocks the release until the test script is configured and the same verification command passes.
+- [Watch the pricing bug terminal walkthrough](https://saifmodan2006.github.io/ShipWitness/demos.html#pricing-bug-walkthrough) to see the failed assertion, the one-line fix, and both saved reports. Follow the [pricing demo instructions](examples/ai-generated/README.md) to reproduce the runs.
+- [Watch the required check walkthrough](https://saifmodan2006.github.io/ShipWitness/demos.html#skipped-mandatory-check) to see a successful build with a skipped mandatory test. ShipWitness blocks the release until the test script is configured and the same verification command passes.
 
 From the repository root, build the CLI and run the required check demo.
 

@@ -13,4 +13,4 @@ The demo runs an identical test against each implementation in a disposable proj
 
 The defect was requested deliberately to make the demonstration reproducible.
 
-[Watch the terminal walkthrough](../../docs/assets/pricing-terminal-walkthrough.mp4?raw=true) to see the failed assertion, the fix, and both saved reports. To generate the [original 60-second recording](../../docs/assets/verification-demo.mp4), run `node scripts/render-demo.mjs` after installing Chromium and FFmpeg.
+[Watch the terminal walkthrough](https://saifmodan2006.github.io/ShipWitness/demos.html#pricing-bug-walkthrough) to see the failed assertion, the fix, and both saved reports. To generate the [original 60-second recording](../../docs/assets/verification-demo.mp4), run `node scripts/render-demo.mjs` after installing Chromium and FFmpeg.

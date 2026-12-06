@@ -1,4 +1,6 @@
 import { defineConfig } from "vitepress";
+import { copyFile, mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
@@ -11,6 +13,19 @@ export default defineConfig({
     publicDir: fileURLToPath(
       new URL("../../dashboard/public", import.meta.url),
     ),
+  },
+  async buildEnd({ outDir }) {
+    const media = join(outDir, "media");
+    await mkdir(media, { recursive: true });
+    for (const filename of [
+      "pricing-terminal-walkthrough.mp4",
+      "required-check-demo.mp4",
+    ]) {
+      await copyFile(
+        new URL(`../../../docs/assets/${filename}`, import.meta.url),
+        join(media, filename),
+      );
+    }
   },
   head: [
     ["link", { rel: "icon", href: "/ShipWitness/mark.svg" }],
@@ -28,6 +43,7 @@ export default defineConfig({
     logo: "/mark.svg",
     nav: [
       { text: "Guide", link: "/getting-started" },
+      { text: "Demos", link: "/demos" },
       { text: "Reference", link: "/configuration" },
     ],
     sidebar: [
