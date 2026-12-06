@@ -65,6 +65,8 @@ The read-only MCP launcher is available through the [official MCP Registry](http
 
 Find the CI Action on [GitHub Marketplace](https://github.com/marketplace/actions/shipwitness) and the MCP server on [Glama](https://glama.ai/mcp/servers/saifmodan2006/ShipWitness).
 
+[![ShipWitness MCP server](https://mcprush.com/badge/shipwitness-mcp/card.svg)](https://mcprush.com/to/shipwitness-mcp?ref=badge)
+
 The [ShipWitness verification skill](https://www.skills.sh/saifmodan2006/shipwitness/shipwitness-verification) is available on skills.sh.
 
 ```mermaid
