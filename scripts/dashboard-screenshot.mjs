@@ -72,8 +72,18 @@ try {
     if (mobilePreview)
       await page.screenshot({ path: mobilePreview, animations: "disabled" });
     await page.getByRole("button", { name: "Open navigation" }).click();
-    await page.getByRole("link", { name: "Failed checks" }).click();
-    await page.getByText("No matching checks in this run.").waitFor();
+    await page
+      .getByRole("link", { name: "Failed checks", exact: true })
+      .click();
+    const empty = page.getByRole("status").filter({
+      has: page.getByRole("heading", { name: "No matching checks" }),
+    });
+    await empty.getByText("Selected run", { exact: true }).waitFor();
+    await empty
+      .getByRole("definition")
+      .filter({ hasText: "Failed checks" })
+      .waitFor();
+    await checkAccessibility(page);
     if (errors.length) throw new Error("Uncaught dashboard errors");
     const social = await browser.newPage({
       viewport: { width: 1280, height: 640 },

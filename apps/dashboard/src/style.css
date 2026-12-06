@@ -410,6 +410,30 @@ pre {
   padding: 14px 0;
   font-size: 0.86rem;
 }
+.filtered-empty {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 18px;
+}
+.filtered-empty h3 {
+  font-size: 1rem;
+}
+.filtered-empty p {
+  margin-top: 5px;
+}
+.filtered-empty dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 5px 14px;
+  margin-top: 14px;
+}
+.filtered-empty dt {
+  margin-top: 0;
+}
+.filtered-empty dd {
+  min-width: 0;
+  font-size: 0.8rem;
+}
 .empty-state {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -500,6 +524,13 @@ figcaption {
   }
 }
 @media (max-width: 430px) {
+  .filtered-empty dl {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .filtered-empty dd + dt {
+    margin-top: 7px;
+  }
   .metric {
     padding: 12px 10px;
   }
