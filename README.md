@@ -91,6 +91,12 @@ Read the [documentation site](https://saifmodan2006.github.io/ShipWitness/) for 
 
 See the [measured benchmarks and test coverage](BENCHMARKS.md). MIT licensed.
 
+## ProofShip AI integration
+
+[ProofShip AI](https://saifmodan2006.github.io/proofship-demo/) complements ShipWitness engineering checks with reviewed browser acceptance comparisons. Its local v2.1 beta bridge reads native ShipWitness v0.2.0 run evidence, verifies the run checksum and available PNG hashes, and combines that evidence with a matching ProofShip acceptance plan, report and reviewer-selected check policy. A failed or missing mandatory check, acceptance regression or candidate revision mismatch blocks review.
+
+Follow the [integration setup](https://github.com/saifmodan2006/proofship-demo#combine-shipwitness-and-proofship-evidence). The bridge runs locally and requires no paid API. Review-ready is not deployment approval: the operator must independently verify that the candidate artifacts actually came from the declared revision. Never publish raw logs or private evidence. ShipWitness remains an independently usable MIT-licensed CLI.
+
 ## Verification demos
 
 - [Watch the pricing bug terminal walkthrough](https://saifmodan2006.github.io/ShipWitness/demos.html#pricing-bug-walkthrough) to see the failed assertion, the one-line fix, and both saved reports. Follow the [pricing demo instructions](examples/ai-generated/README.md) to reproduce the runs.
