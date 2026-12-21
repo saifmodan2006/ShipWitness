@@ -56,3 +56,58 @@ Start your application separately. Endpoint checks send GET requests without cre
 The engine detects Next.js, Nuxt, SvelteKit, Astro, Vite, React, Vue, Express, Fastify and NestJS from the root manifest. Checks use project scripts rather than framework-specific build logic. The tested execution adapters are npm and pnpm. Yarn and Bun can be detected. An explicit package manager in the manifest takes precedence over lockfile inference.
 
 Policies require each ID in `mandatory` to produce a passing result. Use `--mandatory` to add operator requirements without editing the file. Requirement mappings report whether every referenced check passed. Add mapped checks to `mandatory` to enforce a release gate.
+
+## Verify packages in an npm monorepo
+
+ShipWitness reads the manifest at the selected project root, rather than
+automatically enumerating all npm workspaces. For example, start with this
+disposable workspace (from an empty directory, using a POSIX shell):
+
+```sh
+mkdir -p packages/api packages/web
+printf '%s\n' '{"name":"demo","private":true,"workspaces":["packages/*"]}' > package.json
+printf '%s\n' '{"name":"demo-api","private":true,"scripts":{"test":"node --test"}}' > packages/api/package.json
+printf '%s\n' '{"name":"demo-web","private":true,"scripts":{"test":"node --test"}}' > packages/web/package.json
+printf '%s\n' 'const { test } = require("node:test"); test("api", () => {});' > packages/api/example.test.cjs
+printf '%s\n' 'const { test } = require("node:test"); test("web", () => {});' > packages/web/example.test.cjs
+```
+
+With ShipWitness installed globally as described in
+[Install and verify](./getting-started), run the following from the workspace
+root. Initialize and review each package's own read-only plan before approving
+its test script:
+
+```sh
+shipwitness -C packages/api init
+shipwitness -C packages/web init
+shipwitness -C packages/api verify --plan --only test
+shipwitness -C packages/web verify --plan --only test
+shipwitness -C packages/api verify --only test --approve --ci
+shipwitness -C packages/web verify --only test --approve --ci
+```
+
+Each generated `shipwitness.json` marks the discovered `test` script mandatory.
+Each package stores its own evidence and run records in
+`packages/api/.shipwitness/<run-id>/` or `packages/web/.shipwitness/<run-id>/`.
+Read those reports separately:
+
+```sh
+shipwitness -C packages/api report
+shipwitness -C packages/web report
+```
+
+To demonstrate the release policy, deliberately omit the API's mandatory test:
+
+```sh
+shipwitness -C packages/api verify --only secrets --ci
+```
+
+Even if the secrets check passes, the command exits with code 1 and reports
+`policy.passed: false` and `policy.unmet: ["test"]`, since the mandatory test has
+no passing result in this run. Rerun the API test verification to produce new
+passing evidence. A pass for one package does not satisfy another package's
+policy; require both verification commands to succeed in your release workflow.
+
+For real workspaces, install dependencies from the workspace root first. Review
+the package scripts: approved npm scripts execute with the current user's
+permissions and are not confined to their package directory in host mode.
